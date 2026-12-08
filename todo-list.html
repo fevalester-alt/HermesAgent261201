@@ -6,19 +6,19 @@
 <title>Nimbus · Todo</title>
 <style>
   :root {
-    --bg-1: #0f0c29;
-    --bg-2: #302b63;
-    --bg-3: #24243e;
-    --card: rgba(255, 255, 255, 0.06);
-    --card-border: rgba(255, 255, 255, 0.1);
-    --text: #f4f6fb;
-    --text-dim: #a9afd2;
-    --accent-1: #7c5cff;
-    --accent-2: #00d4ff;
-    --accent-3: #ff5c8a;
-    --accent-4: #ffc55c;
-    --accent-5: #35e0a1;
-    --danger: #ff5c7a;
+    --bg-1: #f5f1e8;
+    --bg-2: #e9e2d2;
+    --bg-3: #dce5d4;
+    --card: rgba(252, 250, 244, 0.78);
+    --card-border: rgba(90, 100, 75, 0.18);
+    --text: #20281f;
+    --text-dim: #6e7a68;
+    --accent-1: #1e5638;
+    --accent-2: #3f8f66;
+    --accent-3: #143d2a;
+    --accent-4: #8a9a5b;
+    --accent-5: #2f7d52;
+    --danger: #a63d40;
   }
   * { margin: 0; padding: 0; box-sizing: border-box; }
   html, body { height: 100%; }
@@ -34,7 +34,7 @@
   }
   /* floating color blobs */
   .blob {
-    position: fixed; border-radius: 50%; filter: blur(90px); opacity: .35;
+    position: fixed; border-radius: 50%; filter: blur(90px); opacity: .2;
     pointer-events: none; z-index: 0; animation: float 12s ease-in-out infinite alternate;
   }
   .blob.b1 { width: 380px; height: 380px; background: var(--accent-1); top: -80px; left: -60px; }
@@ -50,20 +50,20 @@
     border-radius: 24px;
     backdrop-filter: blur(18px);
     -webkit-backdrop-filter: blur(18px);
-    box-shadow: 0 24px 60px rgba(0,0,0,.45);
+    box-shadow: 0 20px 48px rgba(60,70,50,.18);
     overflow: hidden;
   }
 
   header {
     padding: 28px 28px 20px;
-    border-bottom: 1px solid rgba(255,255,255,.07);
+    border-bottom: 1px solid rgba(30,86,56,.12);
   }
   .brand { display: flex; align-items: center; gap: 12px; }
   .logo {
     width: 44px; height: 44px; border-radius: 14px;
     background: conic-gradient(from 210deg, var(--accent-3), var(--accent-1), var(--accent-2), var(--accent-5), var(--accent-4), var(--accent-3));
     display: grid; place-items: center; font-size: 22px;
-    box-shadow: 0 8px 20px rgba(124,92,255,.4);
+    box-shadow: 0 8px 20px rgba(30,86,56,.35);
   }
   h1 { font-size: 24px; font-weight: 700; letter-spacing: .5px; }
   .subtitle { color: var(--text-dim); font-size: 13px; margin-top: 2px; }
@@ -72,7 +72,7 @@
   .progress-label { display: flex; justify-content: space-between; font-size: 13px; color: var(--text-dim); margin-bottom: 8px; }
   .progress {
     height: 10px; border-radius: 99px; overflow: hidden;
-    background: rgba(255,255,255,.08);
+    background: rgba(30,86,56,.10);
   }
   .progress .bar {
     height: 100%; width: 0%;
@@ -89,8 +89,8 @@
   }
   .add-bar input[type="text"] {
     flex: 1; padding: 14px 18px;
-    background: rgba(255,255,255,.07);
-    border: 1px solid rgba(255,255,255,.12);
+    background: rgba(255,255,255,.6);
+    border: 1px solid rgba(30,86,56,.15);
     border-radius: 14px;
     color: var(--text); font-size: 15px; outline: none;
     transition: border-color .2s, box-shadow .2s;
@@ -98,23 +98,23 @@
   .add-bar input[type="text"]::placeholder { color: var(--text-dim); }
   .add-bar input[type="text"]:focus {
     border-color: var(--accent-2);
-    box-shadow: 0 0 0 3px rgba(0,212,255,.15);
+    box-shadow: 0 0 0 3px rgba(63,143,102,.2);
   }
   .add-bar select {
-    background: rgba(255,255,255,.07);
-    border: 1px solid rgba(255,255,255,.12);
+    background: rgba(255,255,255,.6);
+    border: 1px solid rgba(30,86,56,.15);
     border-radius: 14px; color: var(--text);
     padding: 0 12px; outline: none; cursor: pointer; font-size: 14px;
   }
-  .add-bar select option { background: #1c1840; color: var(--text); }
+  .add-bar select option { background: #f7f3e8; color: var(--text); }
   .add-bar button {
     padding: 14px 22px; border: none; border-radius: 14px; cursor: pointer;
     background: linear-gradient(135deg, var(--accent-1), var(--accent-2));
     color: #fff; font-size: 15px; font-weight: 600;
     transition: transform .15s, box-shadow .15s;
-    box-shadow: 0 6px 18px rgba(124,92,255,.35);
+    box-shadow: 0 6px 18px rgba(30,86,56,.3);
   }
-  .add-bar button:hover { transform: translateY(-2px); box-shadow: 0 10px 24px rgba(0,212,255,.35); }
+  .add-bar button:hover { transform: translateY(-2px); box-shadow: 0 10px 24px rgba(63,143,102,.35); }
   .add-bar button:active { transform: translateY(0); }
 
   .filters { display: flex; gap: 8px; padding: 0 28px 8px; }
@@ -123,20 +123,20 @@
     border: 1px solid transparent; background: transparent; color: var(--text-dim);
     transition: all .2s;
   }
-  .filter:hover { color: var(--text); background: rgba(255,255,255,.06); }
+  .filter:hover { color: var(--text); background: rgba(30,86,56,.08); }
   .filter.active {
-    color: #0f0c29; font-weight: 700;
+    color: #10241a; font-weight: 700;
     background: linear-gradient(135deg, var(--accent-4), var(--accent-3));
     border-color: transparent;
-    box-shadow: 0 4px 14px rgba(255,197,92,.35);
+    box-shadow: 0 4px 14px rgba(58,124,86,.3);
   }
 
   ul.list { list-style: none; padding: 12px 28px 24px; min-height: 120px; }
   .todo {
     display: flex; align-items: center; gap: 12px;
     padding: 14px 16px; margin-top: 10px;
-    background: rgba(255,255,255,.05);
-    border: 1px solid rgba(255,255,255,.08);
+    background: rgba(255,255,255,.55);
+    border: 1px solid rgba(30,86,56,.10);
     border-left: 4px solid var(--tag, var(--accent-1));
     border-radius: 14px;
     animation: slideIn .3s ease;
@@ -154,29 +154,29 @@
   .check:hover { border-color: var(--accent-5); transform: scale(1.08); }
   .todo.done .check {
     background: linear-gradient(135deg, var(--accent-5), var(--accent-2));
-    border-color: transparent; color: #062029;
+    border-color: transparent; color: #10241a;
   }
   .todo.done .text { text-decoration: line-through; opacity: .45; }
 
   .text { flex: 1; font-size: 15px; word-break: break-word; min-height: 1.2em; }
   .text.editing {
-    background: rgba(255,255,255,.1);
+    background: rgba(255,255,255,.7);
     border: 1px solid var(--accent-2);
     border-radius: 8px; padding: 4px 8px; outline: none;
   }
   .tag {
     flex: 0 0 auto; font-size: 11px; font-weight: 700; letter-spacing: .5px;
-    padding: 4px 10px; border-radius: 99px; color: #0f0c29;
+    padding: 4px 10px; border-radius: 99px; color: #10241a;
   }
   .actions { display: flex; gap: 6px; flex: 0 0 auto; opacity: 0; transition: opacity .2s; }
   .todo:hover .actions { opacity: 1; }
   .icon-btn {
     width: 32px; height: 32px; border-radius: 10px; cursor: pointer;
-    border: 1px solid rgba(255,255,255,.1); background: rgba(255,255,255,.05);
+    border: 1px solid rgba(30,86,56,.15); background: rgba(255,255,255,.5);
     color: var(--text-dim); font-size: 14px; display: grid; place-items: center;
     transition: all .2s;
   }
-  .icon-btn.edit:hover { color: var(--accent-4); border-color: var(--accent-4); background: rgba(255,197,92,.1); }
+  .icon-btn.edit:hover { color: var(--accent-4); border-color: var(--accent-4); background: rgba(138,154,91,.15); }
   .icon-btn.del:hover { color: var(--danger); border-color: var(--danger); background: rgba(255,92,122,.1); }
 
   .empty { text-align: center; padding: 36px 0; color: var(--text-dim); font-size: 14px; }
@@ -185,13 +185,13 @@
   footer {
     display: flex; justify-content: space-between; align-items: center;
     padding: 16px 28px 22px; font-size: 12px; color: var(--text-dim);
-    border-top: 1px solid rgba(255,255,255,.07);
+    border-top: 1px solid rgba(30,86,56,.12);
   }
   .clear-done {
     background: none; border: none; color: var(--accent-3); cursor: pointer;
     font-size: 12px; font-weight: 600; padding: 4px 8px; border-radius: 8px;
   }
-  .clear-done:hover { background: rgba(255,92,138,.12); }
+  .clear-done:hover { background: rgba(166,61,64,.1); }
 
   @media (max-width: 480px) {
     form.add-bar { flex-wrap: wrap; }
@@ -227,10 +227,10 @@
     <form class="add-bar" id="addForm" autocomplete="off">
       <input type="text" id="newText" placeholder="要做點乜？輸入後按 Enter…" maxlength="120" required />
       <select id="newTag">
-        <option value="工作" style="color:#7c5cff">工作</option>
-        <option value="生活" style="color:#35e0a1">生活</option>
-        <option value="學習" style="color:#00d4ff">學習</option>
-        <option value="其他" style="color:#ffc55c">其他</option>
+        <option value="工作" style="color:#1e5638">工作</option>
+        <option value="生活" style="color:#8a9a5b">生活</option>
+        <option value="學習" style="color:#3f8f66">學習</option>
+        <option value="其他" style="color:#a3906a">其他</option>
       </select>
       <button type="submit">＋ 新增</button>
     </form>
@@ -253,7 +253,7 @@
 (function () {
   "use strict";
 
-  var TAG_COLORS = { "工作": "#7c5cff", "生活": "#35e0a1", "學習": "#00d4ff", "其他": "#ffc55c" };
+  var TAG_COLORS = { "工作": "#1e5638", "生活": "#8a9a5b", "學習": "#3f8f66", "其他": "#a3906a" };
   var STORE_KEY = "nimbus-todo-v1";
   var todos = load();
   var filter = "all";
@@ -400,7 +400,7 @@
         var li = document.createElement("li");
         li.className = "todo" + (t.done ? " done" : "");
         li.dataset.id = t.id;
-        li.style.setProperty("--tag", TAG_COLORS[t.tag] || "#7c5cff");
+        li.style.setProperty("--tag", TAG_COLORS[t.tag] || "#1e5638");
 
         var check = document.createElement("button");
         check.className = "check";
@@ -415,7 +415,7 @@
         var tag = document.createElement("span");
         tag.className = "tag";
         tag.textContent = t.tag;
-        tag.style.background = TAG_COLORS[t.tag] || "#7c5cff";
+        tag.style.background = TAG_COLORS[t.tag] || "#1e5638";
 
         var actions = document.createElement("div");
         actions.className = "actions";
