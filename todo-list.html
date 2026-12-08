@@ -1,0 +1,462 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Nimbus · Todo</title>
+<style>
+  :root {
+    --bg-1: #0f0c29;
+    --bg-2: #302b63;
+    --bg-3: #24243e;
+    --card: rgba(255, 255, 255, 0.06);
+    --card-border: rgba(255, 255, 255, 0.1);
+    --text: #f4f6fb;
+    --text-dim: #a9afd2;
+    --accent-1: #7c5cff;
+    --accent-2: #00d4ff;
+    --accent-3: #ff5c8a;
+    --accent-4: #ffc55c;
+    --accent-5: #35e0a1;
+    --danger: #ff5c7a;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { height: 100%; }
+  body {
+    font-family: "Segoe UI", system-ui, -apple-system, "PingFang TC", "Noto Sans TC", sans-serif;
+    color: var(--text);
+    background: linear-gradient(135deg, var(--bg-1) 0%, var(--bg-2) 50%, var(--bg-3) 100%);
+    background-attachment: fixed;
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    padding: 48px 16px;
+  }
+  /* floating color blobs */
+  .blob {
+    position: fixed; border-radius: 50%; filter: blur(90px); opacity: .35;
+    pointer-events: none; z-index: 0; animation: float 12s ease-in-out infinite alternate;
+  }
+  .blob.b1 { width: 380px; height: 380px; background: var(--accent-1); top: -80px; left: -60px; }
+  .blob.b2 { width: 320px; height: 320px; background: var(--accent-2); bottom: -60px; right: -40px; animation-delay: 2s; }
+  .blob.b3 { width: 260px; height: 260px; background: var(--accent-3); top: 40%; left: 70%; animation-delay: 4s; }
+  @keyframes float { from { transform: translate(0,0) scale(1); } to { transform: translate(30px, -30px) scale(1.08); } }
+
+  .app {
+    position: relative; z-index: 1;
+    width: 100%; max-width: 640px;
+    background: var(--card);
+    border: 1px solid var(--card-border);
+    border-radius: 24px;
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+    box-shadow: 0 24px 60px rgba(0,0,0,.45);
+    overflow: hidden;
+  }
+
+  header {
+    padding: 28px 28px 20px;
+    border-bottom: 1px solid rgba(255,255,255,.07);
+  }
+  .brand { display: flex; align-items: center; gap: 12px; }
+  .logo {
+    width: 44px; height: 44px; border-radius: 14px;
+    background: conic-gradient(from 210deg, var(--accent-3), var(--accent-1), var(--accent-2), var(--accent-5), var(--accent-4), var(--accent-3));
+    display: grid; place-items: center; font-size: 22px;
+    box-shadow: 0 8px 20px rgba(124,92,255,.4);
+  }
+  h1 { font-size: 24px; font-weight: 700; letter-spacing: .5px; }
+  .subtitle { color: var(--text-dim); font-size: 13px; margin-top: 2px; }
+
+  .progress-wrap { margin-top: 18px; }
+  .progress-label { display: flex; justify-content: space-between; font-size: 13px; color: var(--text-dim); margin-bottom: 8px; }
+  .progress {
+    height: 10px; border-radius: 99px; overflow: hidden;
+    background: rgba(255,255,255,.08);
+  }
+  .progress .bar {
+    height: 100%; width: 0%;
+    background: linear-gradient(90deg, var(--accent-5), var(--accent-2), var(--accent-1), var(--accent-3));
+    background-size: 300% 100%;
+    animation: shimmer 3s linear infinite;
+    border-radius: 99px;
+    transition: width .5s cubic-bezier(.4,0,.2,1);
+  }
+  @keyframes shimmer { to { background-position: 300% 0; } }
+
+  form.add-bar {
+    display: flex; gap: 10px; padding: 20px 28px;
+  }
+  .add-bar input[type="text"] {
+    flex: 1; padding: 14px 18px;
+    background: rgba(255,255,255,.07);
+    border: 1px solid rgba(255,255,255,.12);
+    border-radius: 14px;
+    color: var(--text); font-size: 15px; outline: none;
+    transition: border-color .2s, box-shadow .2s;
+  }
+  .add-bar input[type="text"]::placeholder { color: var(--text-dim); }
+  .add-bar input[type="text"]:focus {
+    border-color: var(--accent-2);
+    box-shadow: 0 0 0 3px rgba(0,212,255,.15);
+  }
+  .add-bar select {
+    background: rgba(255,255,255,.07);
+    border: 1px solid rgba(255,255,255,.12);
+    border-radius: 14px; color: var(--text);
+    padding: 0 12px; outline: none; cursor: pointer; font-size: 14px;
+  }
+  .add-bar select option { background: #1c1840; color: var(--text); }
+  .add-bar button {
+    padding: 14px 22px; border: none; border-radius: 14px; cursor: pointer;
+    background: linear-gradient(135deg, var(--accent-1), var(--accent-2));
+    color: #fff; font-size: 15px; font-weight: 600;
+    transition: transform .15s, box-shadow .15s;
+    box-shadow: 0 6px 18px rgba(124,92,255,.35);
+  }
+  .add-bar button:hover { transform: translateY(-2px); box-shadow: 0 10px 24px rgba(0,212,255,.35); }
+  .add-bar button:active { transform: translateY(0); }
+
+  .filters { display: flex; gap: 8px; padding: 0 28px 8px; }
+  .filter {
+    padding: 8px 16px; border-radius: 99px; cursor: pointer; font-size: 13px;
+    border: 1px solid transparent; background: transparent; color: var(--text-dim);
+    transition: all .2s;
+  }
+  .filter:hover { color: var(--text); background: rgba(255,255,255,.06); }
+  .filter.active {
+    color: #0f0c29; font-weight: 700;
+    background: linear-gradient(135deg, var(--accent-4), var(--accent-3));
+    border-color: transparent;
+    box-shadow: 0 4px 14px rgba(255,197,92,.35);
+  }
+
+  ul.list { list-style: none; padding: 12px 28px 24px; min-height: 120px; }
+  .todo {
+    display: flex; align-items: center; gap: 12px;
+    padding: 14px 16px; margin-top: 10px;
+    background: rgba(255,255,255,.05);
+    border: 1px solid rgba(255,255,255,.08);
+    border-left: 4px solid var(--tag, var(--accent-1));
+    border-radius: 14px;
+    animation: slideIn .3s ease;
+    transition: background .2s, opacity .3s, transform .3s;
+  }
+  @keyframes slideIn { from { opacity: 0; transform: translateY(-8px); } to { opacity: 1; transform: none; } }
+  .todo.removing { opacity: 0; transform: translateX(24px); }
+
+  .check {
+    flex: 0 0 auto; width: 24px; height: 24px; border-radius: 8px;
+    border: 2px solid var(--text-dim); background: transparent; cursor: pointer;
+    display: grid; place-items: center; font-size: 14px; color: transparent;
+    transition: all .2s;
+  }
+  .check:hover { border-color: var(--accent-5); transform: scale(1.08); }
+  .todo.done .check {
+    background: linear-gradient(135deg, var(--accent-5), var(--accent-2));
+    border-color: transparent; color: #062029;
+  }
+  .todo.done .text { text-decoration: line-through; opacity: .45; }
+
+  .text { flex: 1; font-size: 15px; word-break: break-word; min-height: 1.2em; }
+  .text.editing {
+    background: rgba(255,255,255,.1);
+    border: 1px solid var(--accent-2);
+    border-radius: 8px; padding: 4px 8px; outline: none;
+  }
+  .tag {
+    flex: 0 0 auto; font-size: 11px; font-weight: 700; letter-spacing: .5px;
+    padding: 4px 10px; border-radius: 99px; color: #0f0c29;
+  }
+  .actions { display: flex; gap: 6px; flex: 0 0 auto; opacity: 0; transition: opacity .2s; }
+  .todo:hover .actions { opacity: 1; }
+  .icon-btn {
+    width: 32px; height: 32px; border-radius: 10px; cursor: pointer;
+    border: 1px solid rgba(255,255,255,.1); background: rgba(255,255,255,.05);
+    color: var(--text-dim); font-size: 14px; display: grid; place-items: center;
+    transition: all .2s;
+  }
+  .icon-btn.edit:hover { color: var(--accent-4); border-color: var(--accent-4); background: rgba(255,197,92,.1); }
+  .icon-btn.del:hover { color: var(--danger); border-color: var(--danger); background: rgba(255,92,122,.1); }
+
+  .empty { text-align: center; padding: 36px 0; color: var(--text-dim); font-size: 14px; }
+  .empty .emoji { font-size: 40px; margin-bottom: 10px; }
+
+  footer {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 16px 28px 22px; font-size: 12px; color: var(--text-dim);
+    border-top: 1px solid rgba(255,255,255,.07);
+  }
+  .clear-done {
+    background: none; border: none; color: var(--accent-3); cursor: pointer;
+    font-size: 12px; font-weight: 600; padding: 4px 8px; border-radius: 8px;
+  }
+  .clear-done:hover { background: rgba(255,92,138,.12); }
+
+  @media (max-width: 480px) {
+    form.add-bar { flex-wrap: wrap; }
+    .add-bar select { flex: 1 1 40%; }
+    .add-bar button { flex: 1 1 100%; }
+    .actions { opacity: 1; }
+  }
+</style>
+</head>
+<body>
+  <div class="blob b1"></div>
+  <div class="blob b2"></div>
+  <div class="blob b3"></div>
+
+  <div class="app">
+    <header>
+      <div class="brand">
+        <div class="logo">☑</div>
+        <div>
+          <h1>Nimbus Todo</h1>
+          <div class="subtitle" id="dateLabel"></div>
+        </div>
+      </div>
+      <div class="progress-wrap">
+        <div class="progress-label">
+          <span>今日進度</span>
+          <span id="progressText">0%</span>
+        </div>
+        <div class="progress"><div class="bar" id="progressBar"></div></div>
+      </div>
+    </header>
+
+    <form class="add-bar" id="addForm" autocomplete="off">
+      <input type="text" id="newText" placeholder="要做點乜？輸入後按 Enter…" maxlength="120" required />
+      <select id="newTag">
+        <option value="工作" style="color:#7c5cff">工作</option>
+        <option value="生活" style="color:#35e0a1">生活</option>
+        <option value="學習" style="color:#00d4ff">學習</option>
+        <option value="其他" style="color:#ffc55c">其他</option>
+      </select>
+      <button type="submit">＋ 新增</button>
+    </form>
+
+    <div class="filters" id="filters">
+      <button class="filter active" data-f="all">全部</button>
+      <button class="filter" data-f="active">未完成</button>
+      <button class="filter" data-f="done">已完成</button>
+    </div>
+
+    <ul class="list" id="list"></ul>
+
+    <footer>
+      <span id="counter">0 項任務</span>
+      <button class="clear-done" id="clearDone">清除已完成</button>
+    </footer>
+  </div>
+
+<script>
+(function () {
+  "use strict";
+
+  var TAG_COLORS = { "工作": "#7c5cff", "生活": "#35e0a1", "學習": "#00d4ff", "其他": "#ffc55c" };
+  var STORE_KEY = "nimbus-todo-v1";
+  var todos = load();
+  var filter = "all";
+  var editingId = null;
+
+  var list = document.getElementById("list");
+  var newText = document.getElementById("newText");
+  var newTag = document.getElementById("newTag");
+  var addForm = document.getElementById("addForm");
+  var filterBox = document.getElementById("filters");
+  var progressBar = document.getElementById("progressBar");
+  var progressText = document.getElementById("progressText");
+  var counter = document.getElementById("counter");
+  var clearDone = document.getElementById("clearDone");
+  var dateLabel = document.getElementById("dateLabel");
+
+  dateLabel.textContent = new Date().toLocaleDateString("zh-HK", {
+    year: "numeric", month: "long", day: "numeric", weekday: "long"
+  });
+
+  function load() {
+    try {
+      var raw = localStorage.getItem(STORE_KEY);
+      var data = raw ? JSON.parse(raw) : null;
+      return Array.isArray(data) ? data : [];
+    } catch (e) { return []; }
+  }
+  function save() { localStorage.setItem(STORE_KEY, JSON.stringify(todos)); }
+  function uid() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 7); }
+
+  // ---- add ----
+  addForm.addEventListener("submit", function (e) {
+    e.preventDefault();
+    var text = newText.value.trim();
+    if (!text) return;
+    todos.unshift({ id: uid(), text: text, tag: newTag.value, done: false, created: Date.now() });
+    newText.value = "";
+    save(); render();
+    newText.focus();
+  });
+
+  // ---- filter buttons ----
+  filterBox.addEventListener("click", function (e) {
+    var btn = e.target.closest(".filter");
+    if (!btn) return;
+    filter = btn.dataset.f;
+    Array.prototype.forEach.call(filterBox.children, function (b) {
+      b.classList.toggle("active", b === btn);
+    });
+    render();
+  });
+
+  // ---- list interactions (delegated) ----
+  list.addEventListener("click", function (e) {
+    var item = e.target.closest(".todo");
+    if (!item) return;
+    var id = item.dataset.id;
+
+    if (e.target.classList.contains("check")) toggle(id);
+    else if (e.target.classList.contains("edit")) startEdit(id, item);
+    else if (e.target.classList.contains("del")) remove(id, item);
+  });
+
+  function toggle(id) {
+    var t = find(id); if (!t) return;
+    t.done = !t.done;
+    save(); render();
+  }
+
+  function remove(id, itemEl) {
+    var t = find(id); if (!t) return;
+    var el = itemEl || list.querySelector('[data-id="' + id + '"]');
+    if (el) {
+      el.classList.add("removing");
+      setTimeout(function () {
+        todos = todos.filter(function (x) { return x.id !== id; });
+        save(); render();
+      }, 260);
+    } else {
+      todos = todos.filter(function (x) { return x.id !== id; });
+      save(); render();
+    }
+  }
+
+  function find(id) {
+    for (var i = 0; i < todos.length; i++) if (todos[i].id === id) return todos[i];
+    return null;
+  }
+
+  function startEdit(id, itemEl) {
+    editingId = id;
+    var t = find(id); if (!t) return;
+    var span = itemEl.querySelector(".text");
+    var input = document.createElement("input");
+    input.type = "text";
+    input.className = "text editing";
+    input.value = t.text;
+    input.maxLength = 120;
+    span.replaceWith(input);
+    input.focus();
+    input.select();
+    function commit() {
+      var v = input.value.trim();
+      if (v) t.text = v;
+      editingId = null;
+      save(); render();
+    }
+    input.addEventListener("keydown", function (e) {
+      if (e.key === "Enter") commit();
+      if (e.key === "Escape") { editingId = null; render(); }
+    });
+    input.addEventListener("blur", commit);
+  }
+
+  // ---- clear done ----
+  clearDone.addEventListener("click", function () {
+    var doneCount = todos.filter(function (t) { return t.done; }).length;
+    if (doneCount === 0) return;
+    if (!confirm("確定清除 " + doneCount + " 項已完成任務？")) return;
+    todos = todos.filter(function (t) { return !t.done; });
+    save(); render();
+  });
+
+  function render() {
+    var visible = todos.filter(function (t) {
+      if (filter === "active") return !t.done;
+      if (filter === "done") return t.done;
+      return true;
+    });
+
+    list.innerHTML = "";
+    if (visible.length === 0) {
+      var li = document.createElement("li");
+      li.className = "empty";
+      li.innerHTML = '<div class="emoji">' +
+        (filter === "done" ? "🌱" : filter === "active" ? "🎉" : "📝") +
+        "</div>" +
+        (filter === "done" ? "暫時未完成任何任務" :
+         filter === "active" ? "所有任務都已完成，好犀利！" :
+         "列表係空的，加入第一項任務啦");
+      list.appendChild(li);
+    } else {
+      visible.forEach(function (t) {
+        var li = document.createElement("li");
+        li.className = "todo" + (t.done ? " done" : "");
+        li.dataset.id = t.id;
+        li.style.setProperty("--tag", TAG_COLORS[t.tag] || "#7c5cff");
+
+        var check = document.createElement("button");
+        check.className = "check";
+        check.type = "button";
+        check.setAttribute("aria-label", "完成標記");
+        check.innerHTML = "✓";
+
+        var span = document.createElement("span");
+        span.className = "text";
+        span.textContent = t.text;
+
+        var tag = document.createElement("span");
+        tag.className = "tag";
+        tag.textContent = t.tag;
+        tag.style.background = TAG_COLORS[t.tag] || "#7c5cff";
+
+        var actions = document.createElement("div");
+        actions.className = "actions";
+        var editBtn = document.createElement("button");
+        editBtn.className = "icon-btn edit";
+        editBtn.type = "button";
+        editBtn.title = "編輯";
+        editBtn.innerHTML = "✎";
+        var delBtn = document.createElement("button");
+        delBtn.className = "icon-btn del";
+        delBtn.type = "button";
+        delBtn.title = "刪除";
+        delBtn.innerHTML = "✕";
+        actions.appendChild(editBtn);
+        actions.appendChild(delBtn);
+
+        li.appendChild(check); li.appendChild(span); li.appendChild(tag); li.appendChild(actions);
+        list.appendChild(li);
+      });
+    }
+
+    // progress
+    var total = todos.length;
+    var done = todos.filter(function (t) { return t.done; }).length;
+    var pct = total ? Math.round((done / total) * 100) : 0;
+    progressBar.style.width = pct + "%";
+    progressText.textContent = pct + "%" + (total ? "（" + done + " / " + total + "）" : "");
+    counter.textContent = total + " 項任務 · " + (total - done) + " 項未完成";
+  }
+
+  // seed demo items on first run
+  if (todos.length === 0 && !localStorage.getItem(STORE_KEY)) {
+    todos = [
+      { id: uid(), text: "試下按「＋ 新增」加一項任務", tag: "其他", done: false, created: Date.now() },
+      { id: uid(), text: " hover 任務可見到編輯 ✎ 同刪除 ✕ 掣", tag: "學習", done: false, created: Date.now() },
+      { id: uid(), text: "呢項已經完成咗", tag: "生活", done: true, created: Date.now() }
+    ];
+    save();
+  }
+  render();
+})();
+</script>
+</body>
+</html>
